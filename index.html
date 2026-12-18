@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=15">
+<link rel="stylesheet" href="css/style.css?v=16">
 </head>
 <body>
 
@@ -68,6 +68,8 @@
   <section id="tab-stats" class="tab-panel">
     <div class="mantra-select-row" id="statsMantraChips"></div>
     <div class="stats-summary card" id="statsSummary"></div>
+    <div class="card practice-cal" id="practiceCal"></div>
+    <div class="card practice-ms" id="practiceMilestones"></div>
 
     <div class="segmented">
       <button class="seg-btn active" data-range="daily">每日</button>
@@ -94,7 +96,11 @@
 
   <!-- 法本頁 -->
   <section id="tab-texts" class="tab-panel">
-    <h2 class="section-title">法本</h2>
+    <h2 class="section-title">經咒課誦</h2>
+    <p class="section-desc">點進去閱讀經文，念完一遍點一下計數</p>
+    <div id="sutraList" class="mantra-list"></div>
+
+    <h2 class="section-title section-gap">法本</h2>
     <p class="section-desc">點一下就能全螢幕閱讀</p>
     <div id="textList" class="mantra-list"></div>
   </section>
@@ -150,6 +156,73 @@
   </div>
   <iframe id="pdfViewerFrame" class="pdf-viewer-frame"></iframe>
 </div>
+
+<!-- 經咒閱讀＋計數（藥師咒／心經／準提咒）-->
+<div id="sutraReader" class="sutra-reader hidden">
+  <div class="sutra-bar">
+    <div class="sutra-bar-row">
+      <button class="btn btn-secondary sutra-close" id="sutraClose" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>法本
+      </button>
+      <span class="sutra-title" id="sutraTitle"></span>
+    </div>
+    <div class="sutra-bar-row sutra-tools">
+      <button class="sutra-tog" id="sutraZy" type="button" aria-pressed="true">注音 開</button>
+      <div class="sutra-fs" id="sutraFs" role="group" aria-label="字體大小">
+        <button type="button" data-fs="s">小</button><button type="button" data-fs="m">中</button><button type="button" data-fs="l">大</button><button type="button" data-fs="xl">特大</button>
+      </div>
+    </div>
+  </div>
+  <div class="sutra-scroll" id="sutraScroll">
+    <div class="sutra-inner">
+      <section class="card sutra-counter" aria-label="計數器">
+        <div class="sutra-counter-top">
+          <div class="sutra-big"><span id="sutraCount">0</span><small id="sutraOf"></small></div>
+          <div>
+            <div class="sutra-st" id="sutraStatus"></div>
+            <div class="sutra-st" id="sutraStreak"></div>
+          </div>
+        </div>
+        <div class="sutra-row">
+          <button class="btn btn-primary sutra-plus" id="sutraPlus1" type="button">念完一遍 ＋1</button>
+          <button class="btn btn-secondary" id="sutraUndo" type="button">退一遍</button>
+          <button class="btn btn-secondary" id="sutraReset" type="button">重置</button>
+        </div>
+        <div class="sutra-row sutra-field">
+          <label for="sutraTarget">每日遍數</label>
+          <input id="sutraTarget" type="number" inputmode="numeric" min="1" max="9999">
+          <span>遍</span>
+        </div>
+        <div class="sutra-row sutra-field">
+          <label for="sutraManual">今天已念</label>
+          <input id="sutraManual" type="number" inputmode="numeric" min="0" max="9999" placeholder="0">
+          <span>遍</span>
+          <button class="btn btn-secondary" id="sutraSetManual" type="button">更新今天遍數</button>
+        </div>
+      </section>
+
+      <div id="sutraTextTop" class="sutra-text-top"></div>
+      <section class="card sutra-text" id="sutraText"></section>
+
+      <section class="sutra-end">
+        <button class="btn btn-primary sutra-bigbtn" id="sutraPlus2" type="button">念完一遍<small id="sutraPlus2Sub"></small></button>
+        <button class="btn btn-secondary sutra-bigbtn" id="sutraToTop" type="button">回到經文頭</button>
+      </section>
+
+      <section class="card sutra-note-card">
+        <h3>今日回向備註</h3>
+        <div class="sutra-row">
+          <input id="sutraNote" maxlength="120" placeholder="今天回向給誰…" autocomplete="off">
+          <button class="btn btn-primary" id="sutraSaveNote" type="button">儲存</button>
+          <button class="btn btn-secondary" id="sutraDelNote" type="button">刪除</button>
+        </div>
+        <div class="sutra-saved" id="sutraSaved"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div id="practiceToast" class="practice-toast" role="status"></div>
 
 <!-- 鎖定模式全螢幕遮罩 -->
 <div id="lockOverlay" class="lock-overlay hidden">
@@ -230,13 +303,15 @@
 <!-- 匯出 PDF 用的報表內容，平常隱藏，只有列印時（window.print）才顯示 -->
 <div id="printReport" class="print-report"></div>
 
-<script src="js/db.js?v=15"></script>
-<script src="js/text-library.js?v=15"></script>
+<script src="js/db.js?v=16"></script>
+<script src="js/text-library.js?v=16"></script>
+<script src="js/sutra-texts.js?v=16"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="js/firebase-config.js?v=15"></script>
-<script src="js/sync.js?v=15"></script>
-<script src="js/app.js?v=15"></script>
+<script src="js/firebase-config.js?v=16"></script>
+<script src="js/sync.js?v=16"></script>
+<script src="js/sutra.js?v=16"></script>
+<script src="js/app.js?v=16"></script>
 </body>
 </html>

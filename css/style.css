@@ -631,3 +631,271 @@ main {
     padding: 0;
   }
 }
+
+/* =====================================================================
+   v16：三門經咒（法本頁閱讀＋計數、統計頁月曆／里程碑）
+   ===================================================================== */
+
+/* ---------- 法本頁：經咒清單 ---------- */
+.sutra-item-icon {
+  --c: var(--accent);
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--surface-2);
+  background: color-mix(in srgb, var(--c) 16%, var(--surface));
+  color: var(--c);
+  border: 1.5px solid var(--c);
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+.sutra-item.done .text-item-sub { color: var(--ok); font-weight: 600; }
+
+/* ---------- 經咒閱讀（全螢幕）---------- */
+body.reader-open { overflow: hidden; }
+.sutra-reader {
+  --acc: var(--accent);
+  --sfs: 30px;
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+.sutra-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top)) var(--gutter) 8px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.sutra-bar-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.sutra-close { min-height: 42px; padding: 6px 12px 6px 6px; gap: 2px; }
+.sutra-title {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sutra-tools { justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.sutra-tog, .sutra-fs button {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text-dim);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.sutra-tog { border-radius: 999px; }
+.sutra-tog[aria-pressed="true"] { border-color: var(--acc); color: var(--acc); background: color-mix(in srgb, var(--acc) 10%, var(--surface)); }
+.sutra-fs { display: inline-flex; border-radius: 999px; overflow: hidden; border: 1.5px solid var(--border); }
+.sutra-fs button { border: 0; border-radius: 0; min-width: 44px; }
+.sutra-fs button + button { border-left: 1px solid var(--border); }
+.sutra-fs button[aria-pressed="true"] { background: var(--acc); color: var(--on-accent); }
+
+.sutra-scroll {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+.sutra-inner { padding: 14px var(--gutter) calc(32px + env(safe-area-inset-bottom)); }
+.sutra-reader .card { padding: 16px; margin-bottom: 14px; }
+.sutra-reader .btn-primary { background: var(--acc); }
+.sutra-reader .btn-primary:disabled { background: var(--surface-2); }
+
+.sutra-counter { display: grid; gap: 12px; }
+.sutra-counter-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+.sutra-big { font-family: var(--serif); font-size: 3.2rem; font-weight: 700; line-height: 1; color: var(--acc); font-variant-numeric: tabular-nums; }
+.sutra-big small { font-size: 1.3rem; color: var(--text-dim); font-weight: 600; }
+.sutra-st { font-size: 0.92rem; color: var(--text-dim); text-align: right; }
+.sutra-st.ok { color: var(--acc); font-weight: 700; }
+.sutra-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sutra-row .btn { min-height: 46px; }
+.sutra-plus { flex: 1 1 160px; font-size: 1.1rem; }
+.sutra-field label, .sutra-field span { font-size: 0.9rem; color: var(--text-dim); }
+.sutra-field input, .sutra-note-card input, .cd-set input {
+  min-height: 46px;
+  padding: 0 10px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+}
+.sutra-field input { width: 5.5em; text-align: center; }
+.sutra-field input:focus, .sutra-note-card input:focus, .cd-set input:focus { outline: none; border-color: var(--acc); }
+
+.sutra-text-top { scroll-margin-top: 8px; }
+
+/* 經文：直式注音放在字的右邊，聲調在右上；金色標題和（三稱）這類說明不加注音 */
+.sutra-text {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: var(--sfs);
+  color: var(--text);
+}
+.sutra-sec { border-top: 1px solid var(--border); padding: 6px 0 10px; }
+.sutra-sec:first-child { border-top: 0; }
+.sutra-sec summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 0;
+  color: var(--gold);
+  font-size: calc(var(--sfs) * 0.78);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.sutra-sec summary::-webkit-details-marker { display: none; }
+.sutra-sec summary::before { content: "▾"; font-size: 0.7em; transition: transform 0.15s; }
+.sutra-sec:not([open]) summary::before { transform: rotate(-90deg); }
+.sutra-sec summary .sb { font-size: 0.6em; font-weight: 600; }
+.sutra-text .note { color: var(--gold); font-size: 0.62em; margin: 0 0 0.4em; }
+.sutra-text .sh { color: var(--gold); font-size: 0.7em; font-weight: 700; margin: 0.5em 0 0.2em; }
+.sutra-text p.l { margin: 0 0 0.3em; line-height: 1.55; }
+.sutra-text .u { display: inline-flex; align-items: center; vertical-align: middle; margin: 0 0.02em 0.12em 0; }
+.sutra-text .h, .sutra-text .pu { line-height: 1.2; }
+.sutra-text .zy {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  align-self: stretch;
+  width: 1.75em;
+  padding-left: 0.15em;
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 0.29em;
+  line-height: 1.04;
+}
+.sutra-text .zy i { font-style: normal; display: block; position: relative; }
+.sutra-text .zy b { position: absolute; left: 1.02em; top: -0.42em; font-weight: 400; font-size: 0.95em; }
+.sutra-text .zy .q { line-height: 0.5; padding-left: 0.32em; }
+.sutra-reader.nozy .zy { display: none; }
+.sutra-reader.nozy .sutra-text .u { margin-right: 0.04em; }
+
+.sutra-end { display: grid; gap: 12px; margin: 4px 0 14px; }
+.sutra-bigbtn {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 68px;
+  border-radius: 18px;
+  font-family: var(--serif);
+  font-size: 1.35rem;
+}
+.sutra-bigbtn small { display: block; font-family: var(--sans); font-size: 0.85rem; font-weight: 400; opacity: 0.85; }
+
+.sutra-note-card h3, .practice-ms h3 { margin: 0 0 10px; font-family: var(--serif); font-size: 1.1rem; }
+.sutra-note-card input { flex: 1 1 200px; min-width: 0; }
+.sutra-saved { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--gold) 14%, var(--surface)); font-size: 0.95rem; }
+.sutra-saved:empty { display: none; }
+
+.practice-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(90px + env(safe-area-inset-bottom));
+  z-index: 400;
+  transform: translateX(-50%);
+  max-width: calc(100% - 32px);
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--surface);
+  font-size: 0.95rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+.practice-toast.on { opacity: 1; }
+
+/* ---------- 統計頁：月曆 ---------- */
+.practice-cal { --c: var(--gold); padding: 14px; margin-bottom: 16px; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.cal-head b { font-family: var(--serif); font-size: 1.1rem; }
+.cal-nav {
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+.cal-nav:disabled { opacity: 0.35; cursor: default; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.cal-wd { text-align: center; font-size: 0.75rem; color: var(--text-dim); padding: 2px 0; }
+.cal-day {
+  position: relative;
+  min-height: 50px;
+  padding: 5px 0 6px;
+  border: 1.5px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.cal-day.today { border-color: var(--c); }
+.cal-day.sel { background: var(--surface-2); }
+.cal-day.future { opacity: 0.45; }
+.cal-mark { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.cal-mark.f { background: var(--c); }
+.cal-mark.p { border: 1.5px solid var(--c); }
+.cal-note { position: absolute; top: 4px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+.cal-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 0.8rem; color: var(--text-dim); }
+.cal-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.cal-legend .cal-note { position: static; }
+.cal-detail { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 0.95rem; display: grid; gap: 6px; }
+.cd-date { font-weight: 700; }
+.cd-row { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.cd-row b { color: var(--c); }
+.cd-note { color: var(--text-dim); }
+.cd-set { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+.cd-set label, .cd-set span { font-size: 0.88rem; color: var(--text-dim); }
+.cd-set input { width: 6.5em; text-align: center; }
+.cd-set .btn { min-height: 46px; }
+.cd-future { margin: 4px 0 0; color: var(--text-dim); font-size: 0.88rem; }
+
+/* ---------- 統計頁：累計＋里程碑 ---------- */
+.practice-ms { padding: 16px; margin-bottom: 16px; }
+.pm-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.pm-nums div { text-align: center; padding: 10px 4px; border-radius: 12px; background: var(--surface-2); }
+.pm-nums b { display: block; font-size: 1.35rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+.pm-nums span { font-size: 0.78rem; color: var(--text-dim); }
+.pm-list { display: grid; gap: 10px; }
+.pm-row { display: grid; grid-template-columns: 4em minmax(0, 1fr); gap: 2px 10px; align-items: center; }
+.pm-row b { font-family: var(--serif); text-align: right; font-variant-numeric: tabular-nums; }
+.pm-bar { height: 8px; border-radius: 999px; background: var(--track); overflow: hidden; }
+.pm-bar i { display: block; height: 100%; background: var(--accent); }
+.pm-row.done b { color: var(--gold); }
+.pm-row.done .pm-bar i { background: var(--gold); }
+.pm-text { grid-column: 2; font-size: 0.8rem; color: var(--text-dim); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sutra-sec summary::before, .practice-toast { transition: none; }
+}
+@media print {
+  .sutra-reader, .practice-toast { display: none !important; }
+}

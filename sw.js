@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chant-keeper-v15';
+const CACHE_NAME = 'chant-keeper-v16';
 const ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,8 @@ const ASSETS = [
   './js/text-library.js',
   './js/firebase-config.js',
   './js/sync.js',
+  './js/sutra-texts.js',
+  './js/sutra.js',
   './icons/icon.svg'
 ];
 // 法本 PDF、法照圖片不列在這裡預先快取（清單會一直變動），

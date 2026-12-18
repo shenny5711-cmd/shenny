@@ -1,7 +1,8 @@
 // IndexedDB 封裝：mantras / sessions / dailySummaries
+// v16 起多兩張表：chantDays（每天的每日遍數目標、回向備註、完成紀錄）、chantSettings（每個佛號/咒語的每日遍數）
 // 法本 PDF、佛號法照改用靜態庫（js/text-library.js），不再存進 IndexedDB
 const DB_NAME = 'chant-keeper';
-const DB_VERSION = 3;
+const DB_VERSION = 4; // 3 → 4：只新增兩張表，原本三張表的資料和結構完全不動
 
 function openDB() {
   return new Promise((resolve, reject) => {
@@ -22,6 +23,18 @@ function openDB() {
       if (db.objectStoreNames.contains('texts')) {
         db.deleteObjectStore('texts');
       }
+      // v4 新增（只建新表，不碰上面三張）
+      if (!db.objectStoreNames.contains('chantDays')) {
+        const c = db.createObjectStore('chantDays', { keyPath: 'id' }); // id = `${mantraId}_${YYYY-MM-DD}`
+        c.createIndex('by_mantra', 'mantraId');
+      }
+      if (!db.objectStoreNames.contains('chantSettings')) {
+        db.createObjectStore('chantSettings', { keyPath: 'id' }); // id = mantraId
+      }
+    };
+    // 另一個分頁還開著舊版時，升級會被擋住：提醒關掉其他分頁
+    req.onblocked = () => {
+      if (typeof alert === 'function') alert('念佛計數器有新版本要更新資料庫，請關掉其他開著念佛計數器的分頁或視窗，再重新打開。');
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -112,6 +125,28 @@ async function commitSession(mantraId, count, startTime, endTime, source) {
   };
   await DB.put('sessions', session);
   await recomputeDailySummary(mantraId, todayStr(new Date(startTime)));
+  if (typeof syncPushSession === 'function') syncPushSession(session);
+  if (typeof onLocalCountChanged === 'function') onLocalCountChanged(mantraId, todayStr(new Date(startTime)));
+  return session;
+}
+
+// 經咒閱讀頁的「念完一遍／退一遍／重置／直接改遍數／月曆補填」用：
+// 一樣寫成一筆 session（count 可以是負數，代表退掉幾遍），所以統計、PDF、雲端同步都沿用原本的機制，
+// 原有的紀錄一筆都不會被改或刪
+async function commitDelta(mantraId, delta, time, source) {
+  if (!delta) return null;
+  const session = {
+    id: uuid(),
+    mantraId,
+    startTime: time,
+    endTime: time,
+    count: delta,
+    source, // 'sutra'（法本頁念完一遍）| 'adjust'（退一遍、重置、改遍數、補填）
+    deviceId: getDeviceId(),
+    createdAt: Date.now()
+  };
+  await DB.put('sessions', session);
+  await recomputeDailySummary(mantraId, todayStr(new Date(time)));
   if (typeof syncPushSession === 'function') syncPushSession(session);
   return session;
 }

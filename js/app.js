@@ -24,6 +24,9 @@ async function init() {
     await DB.put('mantras', seed);
     mantras = [seed];
   }
+  // v16：加入藥師咒、心經、準提咒（已有同名的就不重複加；固定 id 排在原有佛號後面，預設選的還是原本第一個）
+  await loadPracticeSettings();
+  if (await ensureSutraMantras()) mantras = await DB.getAll('mantras');
   activeMantraId = mantras[0].id;
 
   renderMantraChips();
@@ -36,9 +39,11 @@ async function init() {
   bindManualModal();
   bindMantraModal();
   bindTexts();
+  bindSutra();
   bindExportPdf();
   renderStats();
   renderTextList();
+  renderSutraList();
 
   $('#appVersion').textContent = APP_VERSION ? `目前版本：${APP_VERSION}` : '';
   registerServiceWorker();
@@ -76,6 +81,7 @@ function switchTab(tab) {
   $$('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
   window.scrollTo(0, 0);
   if (tab === 'stats') renderStats();
+  if (tab === 'texts') renderSutraList();
 }
 
 // ---------- 佛號選擇 chips ----------
@@ -237,6 +243,7 @@ function bindManualModal() {
     await commitSession(mantraId, count, t, t, 'manual');
     $('#manualModal').classList.add('hidden');
     renderStats();
+    renderSutraList();
   });
 }
 
@@ -333,6 +340,7 @@ function bindMantraModal() {
     renderMantraChips();
     renderMantraList();
     applyTapCircleBackground();
+    renderSutraList();
   });
 
   $('#mantraDelete').addEventListener('click', async () => {
@@ -347,6 +355,7 @@ function bindMantraModal() {
     renderMantraChips();
     renderMantraList();
     applyTapCircleBackground();
+    renderSutraList();
   });
 }
 
@@ -395,7 +404,8 @@ async function renderStats() {
     </div>
   `;
 
-  $('#dailyList').innerHTML = statsRows(mine.slice(0, 14).map(s => [s.date, s.totalCount]));
+  // 退一遍／重置後那天可能變成 0 遍，列表就不顯示那一天
+  $('#dailyList').innerHTML = statsRows(mine.filter(s => s.totalCount !== 0).slice(0, 14).map(s => [s.date, s.totalCount]));
   $('#weeklyList').innerHTML = statsRows(Object.entries(weekly).slice(0, 12));
   $('#monthlyList').innerHTML = statsRows(Object.entries(monthly).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 12));
 
@@ -405,6 +415,9 @@ async function renderStats() {
   $('#metaTarget').textContent = target > 0 ? pct.toFixed(1) + '%' : '未設定';
   $('#tapWrap').style.setProperty('--p', pct);
   $('#tapWrap').classList.toggle('no-target', target === 0);
+
+  // v16：月曆、累計、里程碑（js/sutra.js）
+  if (typeof renderPractice === 'function') renderPractice();
 }
 
 // 每一列後面墊一條淺色長條，一眼看出哪天念得多
@@ -508,10 +521,12 @@ async function onMantrasChangedExternally() {
   renderMantraChips();
   renderMantraList();
   applyTapCircleBackground();
+  renderSutraList();
 }
 
 function onStatsChangedExternally() {
   renderStats();
+  if (typeof refreshSutraViews === 'function') refreshSutraViews();
 }
 
 init();
