@@ -899,3 +899,12 @@ body.reader-open { overflow: hidden; }
 @media print {
   .sutra-reader, .practice-toast { display: none !important; }
 }
+
+/* ---------- v17 私人法本 ---------- */
+#btnAddPrivateText { margin-top: 4px; }
+.pt-icon { background: color-mix(in srgb, #8a5a2b 16%, var(--surface)); color: #8a5a2b; }
+.pt-busy { padding: 12px 14px; margin-bottom: 8px; border-radius: 12px; background: var(--surface-2); color: var(--text-dim); font-size: 0.9rem; }
+.pdf-viewer-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+.pdf-viewer-actions .btn { padding-left: 14px; padding-right: 14px; }
+#pdfViewerDelete { color: #b3402a; }
+.pdf-viewer-bar .pdf-viewer-actions { overflow: visible; font-family: inherit; font-weight: inherit; }

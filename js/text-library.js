@@ -1,4 +1,4 @@
-// 法本庫：靜態清單，新增法本時把 PDF 放進 texts/ 資料夾，並在這裡加一筆
-const TEXT_LIBRARY = [
-  { file: 'texts/大白傘蓋回遮.pdf', name: '大白傘蓋回遮' }
-];
+// 公開法本庫：只放可以公開流通的法本（這個網站和 GitHub 都是公開的，任何人都能下載）
+// 需要灌頂或傳承才能看的法本，不要放這裡，改用登入後的「私人法本」
+// 新增公開法本：把 PDF 放進 texts/ 資料夾，並在這裡加一筆 { file: 'texts/檔名.pdf', name: '顯示名稱' }
+const TEXT_LIBRARY = [];

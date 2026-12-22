@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=16">
+<link rel="stylesheet" href="css/style.css?v=17">
 </head>
 <body>
 
@@ -100,9 +100,17 @@
     <p class="section-desc">點進去閱讀經文，念完一遍點一下計數</p>
     <div id="sutraList" class="mantra-list"></div>
 
-    <h2 class="section-title section-gap">法本</h2>
-    <p class="section-desc">點一下就能全螢幕閱讀</p>
-    <div id="textList" class="mantra-list"></div>
+    <h2 class="section-title section-gap">私人法本</h2>
+    <p class="section-desc">只有登入你的帳號才看得到，不會放在公開網站</p>
+    <div id="privateTextList" class="mantra-list"></div>
+    <button class="btn btn-add btn-block hidden" id="btnAddPrivateText">＋ 上傳私人法本（PDF）</button>
+    <input type="file" id="privateTextFile" accept="application/pdf,.pdf" hidden>
+
+    <div id="publicTextsBlock">
+      <h2 class="section-title section-gap">公開法本</h2>
+      <p class="section-desc">任何人都看得到，只放可以公開流通的法本</p>
+      <div id="textList" class="mantra-list"></div>
+    </div>
   </section>
 
   <!-- 設定頁（佛號設定＋帳號同步）-->
@@ -152,7 +160,11 @@
 <div id="pdfViewer" class="pdf-viewer hidden">
   <div class="pdf-viewer-bar">
     <span id="pdfViewerTitle"></span>
-    <button class="btn btn-secondary" id="pdfViewerClose">關閉</button>
+    <span class="pdf-viewer-actions">
+      <button class="btn btn-secondary hidden" id="pdfViewerDelete">刪除</button>
+      <button class="btn btn-secondary hidden" id="pdfViewerOpenNew">另開</button>
+      <button class="btn btn-secondary" id="pdfViewerClose">關閉</button>
+    </span>
   </div>
   <iframe id="pdfViewerFrame" class="pdf-viewer-frame"></iframe>
 </div>
@@ -303,15 +315,16 @@
 <!-- 匯出 PDF 用的報表內容，平常隱藏，只有列印時（window.print）才顯示 -->
 <div id="printReport" class="print-report"></div>
 
-<script src="js/db.js?v=16"></script>
-<script src="js/text-library.js?v=16"></script>
-<script src="js/sutra-texts.js?v=16"></script>
+<script src="js/db.js?v=17"></script>
+<script src="js/text-library.js?v=17"></script>
+<script src="js/sutra-texts.js?v=17"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="js/firebase-config.js?v=16"></script>
-<script src="js/sync.js?v=16"></script>
-<script src="js/sutra.js?v=16"></script>
-<script src="js/app.js?v=16"></script>
+<script src="js/firebase-config.js?v=17"></script>
+<script src="js/sync.js?v=17"></script>
+<script src="js/private-texts.js?v=17"></script>
+<script src="js/sutra.js?v=17"></script>
+<script src="js/app.js?v=17"></script>
 </body>
 </html>

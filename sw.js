@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chant-keeper-v16';
+const CACHE_NAME = 'chant-keeper-v17';
 const ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const ASSETS = [
   './js/text-library.js',
   './js/firebase-config.js',
   './js/sync.js',
+  './js/private-texts.js',
   './js/sutra-texts.js',
   './js/sutra.js',
   './icons/icon.svg'
@@ -34,6 +35,10 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   if (!event.request.url.startsWith('http')) return; // chrome-extension:// 等非 http(s) 請求不歸這裡管，Cache API 也不支援
+  // 只快取自己網站的檔案和字型、Firebase 程式庫；Firebase 的資料連線（念佛紀錄、私人法本）不經過快取
+  const host = new URL(event.request.url).hostname;
+  if (new URL(event.request.url).origin !== self.location.origin &&
+      !['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'].includes(host)) return;
   event.respondWith(
     fetch(freshRequest(event.request)).then(res => {
       if (res.ok) {

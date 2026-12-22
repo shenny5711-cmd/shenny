@@ -481,6 +481,7 @@ async function exportStatsPdf() {
 // ---------- 法本 (PDF，靜態庫，見 js/text-library.js) ----------
 function renderTextList() {
   const list = $('#textList');
+  $('#publicTextsBlock').classList.toggle('hidden', TEXT_LIBRARY.length === 0); // 沒有公開法本就整區不顯示
   list.innerHTML = TEXT_LIBRARY.map((t, i) => `
     <div class="mantra-item text-item" data-index="${i}">
       <div class="text-item-icon">PDF</div>

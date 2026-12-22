@@ -92,6 +92,27 @@ async function backfillLocalDataToCloud() {
   const flagKey = 'chant_backfilled_' + currentUid;
   if (localStorage.getItem(flagKey)) return;
 
+  // v17：新裝置第一次開啟會自動建一個「南無阿彌陀佛」。登入時如果雲端已經有同名的佛號、
+  // 而這台的那個一遍都還沒念過，就直接用雲端的，不再推上去變成兩個
+  let cloudNames;
+  try {
+    const cloud = await fbStore.collection(userCollectionPath('mantras')).get({ source: 'server' });
+    cloudNames = {};
+    cloud.forEach(d => { cloudNames[String(d.data().name || '').replace(/\s+/g, '')] = d.id; });
+  } catch (e) {
+    return; // 連不上雲端：先不補送，下次登入或打開再做
+  }
+  const localSessions = await DB.getAll('sessions');
+  let removedDup = false;
+  for (const m of await DB.getAll('mantras')) {
+    const twinId = cloudNames[String(m.name || '').replace(/\s+/g, '')];
+    if (twinId && twinId !== m.id && !String(m.id).startsWith('sutra-') && !localSessions.some(s => s.mantraId === m.id)) {
+      await DB.delete('mantras', m.id);
+      removedDup = true;
+    }
+  }
+  if (removedDup && typeof onMantrasChangedExternally === 'function') onMantrasChangedExternally();
+
   // v16 自動加的三門經咒（id 以 sutra- 開頭）不在這裡推，交給 pushSutraMantrasOnce 先比對雲端再推，避免新裝置上重複
   const mantras = (await DB.getAll('mantras')).filter(m => !String(m.id).startsWith('sutra-'));
   await Promise.all(mantras.map((m) => {
