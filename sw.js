@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chant-keeper-v17';
+const CACHE_NAME = 'chant-keeper-v18';
 const ASSETS = [
   './',
   './index.html',

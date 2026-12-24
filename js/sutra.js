@@ -301,11 +301,19 @@ async function openSutraReader(key) {
   $('#sutraText').innerHTML = sutraTextHtml(key);
   $('#sutraText').setAttribute('aria-label', sutraName(key) + '經文');
   $('#sutraManual').value = '';
+  toggleSutraMore(false);
   applySutraView();
+  keepAwake();
   reader.classList.remove('hidden');
   document.body.classList.add('reader-open');
   $('#sutraScroll').scrollTop = 0;
   await renderReader(true);
+}
+// 每日遍數、改今天遍數、歸零平常收起來，經文才不會被擠到下面
+function toggleSutraMore(open) {
+  $('#sutraMorePanel').classList.toggle('hidden', !open);
+  $('#sutraMore').setAttribute('aria-expanded', open ? 'true' : 'false');
+  $('#sutraMore').textContent = open ? '收起' : '更多';
 }
 function closeSutraReader() {
   readerKey = null;
@@ -361,6 +369,7 @@ function bindSutra() {
     if (item && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openSutraReader(item.dataset.key); }
   });
   $('#sutraClose').addEventListener('click', closeSutraReader);
+  $('#sutraScroll').addEventListener('scroll', keepAwake, { passive: true });
   $('#sutraZy').addEventListener('click', () => saveSutraView({ zy: !sutraView().zy }));
   $('#sutraFs').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-fs]');
@@ -375,6 +384,9 @@ function bindSutra() {
       case 'sutraPlus1':
       case 'sutraPlus2':
         await readerPlus();
+        break;
+      case 'sutraMore':
+        toggleSutraMore($('#sutraMorePanel').classList.contains('hidden'));
         break;
       case 'sutraUndo': {
         const c = await dayCount(mid, today);
@@ -458,14 +470,14 @@ function bindSutra() {
 async function renderPractice() {
   const cal = $('#practiceCal');
   if (!cal) return;
-  const mid = activeMantraId;
+  const mid = statsMantraId; // 統計頁正在看的佛號（跟計數頁選的分開）
   if (!mid) return;
   const today = todayStr();
   if (calForMantra !== mid) { calForMantra = mid; calSel = today; }
   if (!calMonth) calMonth = today.slice(0, 7);
   if (!calSel) calSel = today;
   const data = await practiceData(mid);
-  if (activeMantraId !== mid) return; // 中途又切換了
+  if (statsMantraId !== mid) return; // 中途又切換了
   const m = mantras.find(x => x.id === mid);
   const color = m ? m.color : 'var(--gold)';
   const hasTarget = data.target > 0;
@@ -505,17 +517,12 @@ async function renderPractice() {
   const md = milestoneDates(data);
   const doneDays = Object.keys(data.counts).filter(k => isDoneOn(data, k)).length;
   $('#practiceMilestones').innerHTML = `
-    <h3>${escHtml(mantraName(mid))}累計</h3>
-    <div class="pm-nums">
-      <div><b>${total.toLocaleString()}</b><span>總遍數</span></div>
-      <div><b>${streakOf(data)}</b><span>連續天數</span></div>
-      <div><b>${doneDays}</b><span>${hasTarget ? '圓滿天數' : '有念天數'}</span></div>
-    </div>
+    <div class="pm-days">連續 <b>${streakOf(data)}</b> 天<span>・</span>${hasTarget ? '圓滿' : '有念'} <b>${doneDays}</b> 天</div>
     <div class="pm-list">
       ${MILESTONES.map(ms => {
         const ok = total >= ms;
         const pct = Math.max(0, Math.min(100, total / ms * 100));
-        return `<div class="pm-row${ok ? ' done' : ''}"><b>${ms.toLocaleString()}</b><div class="pm-bar"><i style="width:${pct.toFixed(1)}%"></i></div><div class="pm-text">${ok ? '已達成' + (md[ms] ? '・' + md[ms].replace(/-/g, '/') : '') : '還差 ' + (ms - total).toLocaleString() + ' 遍'}</div></div>`;
+        return `<div class="pm-row${ok ? ' done' : ''}"><div class="pm-head"><b>里程碑 ${ms.toLocaleString()} 遍</b><span>${ok ? '已達成' + (md[ms] ? '・' + md[ms].replace(/-/g, '/') : '') : '還差 ' + (ms - total).toLocaleString() + ' 遍'}</span></div><div class="pm-bar"><i style="width:${pct.toFixed(1)}%"></i></div></div>`;
       }).join('')}
     </div>
   `;
@@ -556,7 +563,7 @@ async function onCalendarClick(e) {
     calSel = b.dataset.k;
     renderPractice();
   } else if (b.id === 'calSetBtn') {
-    const mid = activeMantraId, k = calSel, today = todayStr();
+    const mid = statsMantraId, k = calSel, today = todayStr();
     const el = $('#calSetN');
     const v = Math.round(Number(el.value));
     if (k > today) return;
@@ -575,7 +582,7 @@ async function onCalendarClick(e) {
 function refreshSutraViews() {
   renderSutraList();
   if (readerKey) renderReader();
-  if ($('#tab-stats') && $('#tab-stats').classList.contains('active')) renderPractice();
+  renderStats(); // 計數頁上方數字、今日總覽、月曆一起更新
 }
 async function onPracticeChangedExternally(name) {
   if (name === 'chantSettings') await loadPracticeSettings();

@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=17">
+<link rel="stylesheet" href="css/style.css?v=18">
 </head>
 <body>
 
@@ -41,7 +41,7 @@
     <div class="counter-stage" id="counterStage">
       <div class="tap-wrap no-target" id="tapWrap">
         <button class="tap-circle" id="tapCircle" aria-label="計數">
-          <span class="tap-label">本次</span>
+          <span class="tap-name" id="tapName"></span>
           <span class="count-display" id="countDisplay">0</span>
           <span class="session-hint" id="sessionHint">輕觸開始</span>
         </button>
@@ -49,6 +49,10 @@
     </div>
 
     <div class="counter-actions">
+      <button class="btn btn-secondary tool-btn" id="btnUndoTap" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5"/><path d="M4 12h10a5 5 0 0 1 0 10h-2"/></svg>
+        退一遍
+      </button>
       <button class="btn btn-secondary tool-btn" id="btnManual">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>
         手動輸入
@@ -64,34 +68,48 @@
     </div>
   </section>
 
-  <!-- 統計頁 -->
+  <!-- 統計頁：先看今日總覽，點其中一個再看細節 -->
   <section id="tab-stats" class="tab-panel">
-    <div class="mantra-select-row" id="statsMantraChips"></div>
-    <div class="stats-summary card" id="statsSummary"></div>
-    <div class="card practice-cal" id="practiceCal"></div>
-    <div class="card practice-ms" id="practiceMilestones"></div>
-
-    <div class="segmented">
-      <button class="seg-btn active" data-range="daily">每日</button>
-      <button class="seg-btn" data-range="weekly">每週</button>
-      <button class="seg-btn" data-range="monthly">每月</button>
-    </div>
-    <div class="stats-groups">
-      <div class="stats-group active" data-range="daily">
-        <div id="dailyList" class="stats-list"></div>
-      </div>
-      <div class="stats-group" data-range="weekly">
-        <div id="weeklyList" class="stats-list"></div>
-      </div>
-      <div class="stats-group" data-range="monthly">
-        <div id="monthlyList" class="stats-list"></div>
-      </div>
+    <div id="statsOverview">
+      <h2 class="section-title">今日總覽</h2>
+      <p class="section-desc" id="overviewSub"></p>
+      <div id="overviewList" class="card overview-list"></div>
+      <button class="btn btn-secondary btn-block" id="btnExportPdf">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+        匯出累積總數 PDF
+      </button>
     </div>
 
-    <button class="btn btn-secondary btn-block" id="btnExportPdf">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
-      匯出累積總數 PDF
-    </button>
+    <div id="statsDetail" class="hidden">
+      <button class="btn btn-secondary stats-back" id="statsBack" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>今日總覽
+      </button>
+      <div class="card stats-summary">
+        <div id="statsSummary"></div>
+        <div id="practiceMilestones"></div>
+      </div>
+      <div class="card practice-cal" id="practiceCal"></div>
+
+      <details class="card stats-history">
+        <summary>每日、每週、每月紀錄<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary>
+        <div class="segmented">
+          <button class="seg-btn active" data-range="daily">每日</button>
+          <button class="seg-btn" data-range="weekly">每週</button>
+          <button class="seg-btn" data-range="monthly">每月</button>
+        </div>
+        <div class="stats-groups">
+          <div class="stats-group active" data-range="daily">
+            <div id="dailyList" class="stats-list"></div>
+          </div>
+          <div class="stats-group" data-range="weekly">
+            <div id="weeklyList" class="stats-list"></div>
+          </div>
+          <div class="stats-group" data-range="monthly">
+            <div id="monthlyList" class="stats-list"></div>
+          </div>
+        </div>
+      </details>
+    </div>
   </section>
 
   <!-- 法本頁 -->
@@ -115,8 +133,11 @@
 
   <!-- 設定頁（佛號設定＋帳號同步）-->
   <section id="tab-mantras" class="tab-panel">
-    <h2 class="section-title">佛號 / 咒語</h2>
-    <p class="section-desc">點一下可以修改名稱、發願數、顏色和法照</p>
+    <div class="title-row">
+      <h2 class="section-title">佛號 / 咒語</h2>
+      <button class="btn btn-secondary btn-small" id="btnReorder" type="button">調整順序</button>
+    </div>
+    <p class="section-desc" id="mantraListDesc">點一下可以修改名稱、發願數、顏色和法照</p>
     <div id="mantraList" class="mantra-list"></div>
     <button class="btn btn-add btn-block" id="btnAddMantra">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
@@ -195,21 +216,24 @@
             <div class="sutra-st" id="sutraStreak"></div>
           </div>
         </div>
-        <div class="sutra-row">
+        <div class="sutra-row sutra-main-row">
           <button class="btn btn-primary sutra-plus" id="sutraPlus1" type="button">念完一遍 ＋1</button>
           <button class="btn btn-secondary" id="sutraUndo" type="button">退一遍</button>
-          <button class="btn btn-secondary" id="sutraReset" type="button">重置</button>
+          <button class="btn btn-secondary" id="sutraMore" type="button" aria-expanded="false" aria-controls="sutraMorePanel">更多</button>
         </div>
-        <div class="sutra-row sutra-field">
-          <label for="sutraTarget">每日遍數</label>
-          <input id="sutraTarget" type="number" inputmode="numeric" min="1" max="9999">
-          <span>遍</span>
-        </div>
-        <div class="sutra-row sutra-field">
-          <label for="sutraManual">今天已念</label>
-          <input id="sutraManual" type="number" inputmode="numeric" min="0" max="9999" placeholder="0">
-          <span>遍</span>
-          <button class="btn btn-secondary" id="sutraSetManual" type="button">更新今天遍數</button>
+        <div class="sutra-more hidden" id="sutraMorePanel">
+          <div class="sutra-row sutra-field">
+            <label for="sutraTarget">每日遍數</label>
+            <input id="sutraTarget" type="number" inputmode="numeric" min="1" max="9999">
+            <span>遍</span>
+          </div>
+          <div class="sutra-row sutra-field">
+            <label for="sutraManual">今天已念</label>
+            <input id="sutraManual" type="number" inputmode="numeric" min="0" max="9999" placeholder="0">
+            <span>遍</span>
+            <button class="btn btn-secondary" id="sutraSetManual" type="button">更新</button>
+          </div>
+          <button class="btn btn-secondary" id="sutraReset" type="button">今天的遍數歸零</button>
         </div>
       </section>
 
@@ -315,16 +339,16 @@
 <!-- 匯出 PDF 用的報表內容，平常隱藏，只有列印時（window.print）才顯示 -->
 <div id="printReport" class="print-report"></div>
 
-<script src="js/db.js?v=17"></script>
-<script src="js/text-library.js?v=17"></script>
-<script src="js/sutra-texts.js?v=17"></script>
+<script src="js/db.js?v=18"></script>
+<script src="js/text-library.js?v=18"></script>
+<script src="js/sutra-texts.js?v=18"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="js/firebase-config.js?v=17"></script>
-<script src="js/sync.js?v=17"></script>
-<script src="js/private-texts.js?v=17"></script>
-<script src="js/sutra.js?v=17"></script>
-<script src="js/app.js?v=17"></script>
+<script src="js/firebase-config.js?v=18"></script>
+<script src="js/sync.js?v=18"></script>
+<script src="js/private-texts.js?v=18"></script>
+<script src="js/sutra.js?v=18"></script>
+<script src="js/app.js?v=18"></script>
 </body>
 </html>

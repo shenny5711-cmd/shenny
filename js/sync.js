@@ -116,8 +116,7 @@ async function backfillLocalDataToCloud() {
   // v16 自動加的三門經咒（id 以 sutra- 開頭）不在這裡推，交給 pushSutraMantrasOnce 先比對雲端再推，避免新裝置上重複
   const mantras = (await DB.getAll('mantras')).filter(m => !String(m.id).startsWith('sutra-'));
   await Promise.all(mantras.map((m) => {
-    const { id, name, target, color, createdAt } = m;
-    return fbStore.doc(userCollectionPath('mantras') + '/' + id).set({ name, target, color, createdAt }).catch(() => {});
+    return fbStore.doc(userCollectionPath('mantras') + '/' + m.id).set(mantraCloudDoc(m)).catch(() => {});
   }));
 
   const sessions = await DB.getAll('sessions');
@@ -158,8 +157,7 @@ async function syncPushSutraMantras() {
         removed = true;
         continue;
       }
-      const { name, target, color, createdAt } = m;
-      await fbStore.doc(userCollectionPath('mantras') + '/' + m.id).set({ name, target, color, createdAt });
+      await fbStore.doc(userCollectionPath('mantras') + '/' + m.id).set(mantraCloudDoc(m));
     }
     if (removed && typeof onMantrasChangedExternally === 'function') onMantrasChangedExternally();
     return true;
@@ -242,10 +240,15 @@ function stopSync() {
 }
 
 // ---------- 推上雲端（給 db.js / app.js 呼叫）----------
+// 故意不同步 image（Blob 存不進 Firestore，且法照正在改走靜態庫）；order 是 v18 的自訂順序，沒排過就不帶
+function mantraCloudDoc(m) {
+  const doc = { name: m.name, target: m.target, color: m.color, createdAt: m.createdAt };
+  if (typeof m.order === 'number') doc.order = m.order;
+  return doc;
+}
 function syncPushMantra(m) {
   if (!currentUid) return;
-  const { id, name, target, color, createdAt } = m; // 故意不同步 image（Blob 存不進 Firestore，且法照正在改走靜態庫）
-  fbStore.doc(userCollectionPath('mantras') + '/' + id).set({ name, target, color, createdAt }).catch(() => {});
+  fbStore.doc(userCollectionPath('mantras') + '/' + m.id).set(mantraCloudDoc(m)).catch(() => {});
 }
 
 function syncDeleteMantra(id) {
